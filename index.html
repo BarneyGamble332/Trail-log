@@ -370,6 +370,38 @@ canvas.prof{width:100%;height:120px;display:block;touch-action:none;cursor:cross
 .set-h{font:700 20px var(--f-display);letter-spacing:.04em;text-transform:uppercase;margin:4px 0 14px}
 .rec-go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:20px;border:0;border-radius:16px;background:#d93025;color:#fff;font:700 20px var(--f-display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .rec-go .rdot{width:14px;height:14px;border-radius:50%;background:#fff}
+.tr-set{display:grid;gap:10px}
+.tr-step{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tr-step>span{font-weight:600}.tr-step>span small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.tr-step .st{display:flex;align-items:center;gap:6px}
+.tr-step .st button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font:700 20px/1 var(--f-body);color:var(--ink);cursor:pointer}
+.tr-step .st output{min-width:64px;text-align:center;font:600 20px var(--f-num)}
+.tr-plan{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}
+.tr-plan i{display:block}
+.trl{list-style:none;margin:0;padding:0}
+.trl li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}
+.trl li b{font-weight:700;font-size:15px}.trl li span{font-size:12px;color:var(--muted)}
+.trl li em{grid-row:1/3;grid-column:2;align-self:center;font:700 18px var(--f-num);font-style:normal;color:#d32f2f;text-align:right}
+.trl li em small{display:block;font:500 11px var(--f-body);color:var(--muted)}
+.trv-chart{width:100%;height:190px}
+.tr-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tr-lap{font:600 15px var(--f-num);color:var(--muted)}
+.trlaps{width:100%;border-collapse:collapse;font:500 14px var(--f-num)}
+.trlaps th{font:700 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:4px 6px}
+.trlaps th:first-child,.trlaps td:first-child{text-align:left}
+.trlaps td{text-align:right;padding:7px 6px;border-top:1px solid var(--line)}.trlaps td.hrv{color:#d32f2f}
+.tr-live{display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:center}
+.tr-phase{font:700 15px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;border-radius:999px;align-self:center;color:#fff;background:var(--pc,#555)}
+.tr-clock{font:700 84px/1 var(--f-num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tr-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.tr-bar i{display:block;height:100%;width:0;background:var(--pc,#555);transition:width .25s linear}
+.tr-next{font-size:14px;color:var(--muted);min-height:18px}
+.tr-hrbig{display:flex;align-items:baseline;justify-content:center;gap:8px;color:#d32f2f}
+.tr-hrbig b{font:700 64px/1 var(--f-num)}.tr-hrbig span{font:600 16px var(--f-num)}
+.tr-hrbig em{font-style:normal;font:700 13px var(--f-body);letter-spacing:.06em;padding:4px 8px;border-radius:8px;color:#1c2227;background:var(--zc,#ddd);align-self:center}
+.tr-chart{width:100%;height:110px}
+.tr-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+.tr-sum span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.tr-sum b{display:block;font:600 22px var(--f-num);color:var(--ink);letter-spacing:0;text-transform:none}
+@media (max-width:899px){ body.train-on #sheet.open{top:0;border-radius:0;padding-top:env(safe-area-inset-top,0px)} body.train-on #sheet.open .panes{max-height:none;flex:1} }
 .rec-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;font:600 32px var(--f-num)}
 .rec-big .rdot{align-self:center;width:14px;height:14px;border-radius:50%;background:#d93025;animation:pulse 1.2s infinite}
 .rec-big span:last-child{color:var(--muted);font-size:22px}
@@ -406,6 +438,7 @@ canvas.prof{width:100%;height:120px;display:block;touch-action:none;cursor:cross
       <button class="tab" role="tab" data-tab="rec" id="tab-rec">Aufnahme</button>
       <button class="tab" role="tab" data-tab="tours" id="tab-tours">Touren</button>
       <button class="tab" role="tab" data-tab="stats" id="tab-stats">Statistik</button>
+      <button class="tab" role="tab" data-tab="train" id="tab-train">Training</button>
       <button class="tab" role="tab" data-tab="filter" id="tab-filter">Karte</button>
     </nav>
   </div>
@@ -441,6 +474,28 @@ canvas.prof{width:100%;height:120px;display:block;touch-action:none;cursor:cross
     </section>
     <section class="pane" id="pane-tours" role="tabpanel" aria-labelledby="tab-tours">
       <div id="tours" class="stack" style="gap:14px"></div>
+    </section>
+    <section class="pane" id="pane-train" role="tabpanel" aria-labelledby="tab-train">
+      <div class="stack" id="trIdle">
+        <div class="kcard tr-hr"><div class="hr-top"><div><b id="trHrName">Pulsgurt</b><div class="kst" id="trHrState"></div></div><span class="hr-bpm" id="trHrBpm">–</span></div></div>
+        <div><h3>Uhr</h3><div class="seg" id="trMode"><button data-m="watch">Stoppuhr</button><button data-m="timer">Timer</button><button data-m="int">Intervalle</button></div></div>
+        <div id="trSet"></div>
+        <button class="rec-go tr-go" id="trGo"><span class="rdot"></span>Training starten</button>
+        <p class="note" style="margin:0">Aufgezeichnet wird nur der Puls (kein GPS). Trainings werden hier unten abgelegt und zählen nicht in die Statistik der Touren.</p>
+        <div id="trList"></div>
+      </div>
+      <div class="stack" id="trView" hidden></div>
+      <div class="tr-live" id="trLive" hidden>
+        <div class="tr-phase" id="trPhase"></div>
+        <div class="tr-clock" id="trClock">0:00</div>
+        <div class="tr-bar"><i id="trBar"></i></div>
+        <div class="tr-next" id="trNext"></div>
+        <div class="tr-hrbig" id="trHrBig"><b id="trBpm">–</b><span>bpm</span><em id="trZone"></em></div>
+        <canvas class="tr-chart" id="trChart"></canvas>
+        <div class="tr-sum"><span><b id="trTot">0:00</b>Gesamt</span><span><b id="trAvg">–</b>Ø Puls</span><span><b id="trMax">–</b>Max</span><span><b id="trKc">0</b>kcal</span></div>
+        <div class="tr-lap" id="trLapInfo" hidden></div>
+        <div class="tr-btns"><button class="btn" id="trPause">Pause</button><button class="btn" id="trLap">Runde</button><button class="btn primary" id="trStop">Beenden</button></div>
+      </div>
     </section>
     <section class="pane" id="pane-filter" role="tabpanel" aria-labelledby="tab-filter">
       <div><div class="switches"><label class="switch"><span>Alle Touren auf der Karte zeigen</span><input type="checkbox" id="tShowHeat"></label></div>
@@ -1679,8 +1734,9 @@ function openTab(name){
   document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='pane-'+name);
   if(changed){ const ps=$('.panes'); if(ps) ps.scrollTop=0; }   // anderer Reiter: Liste beginnt wieder oben
   ls.set('tab',name);
-  document.body.classList.toggle('stats-wide',name==='stats');
+  document.body.classList.toggle('stats-wide',name==='stats'||name==='train');
   $('#btnSet').classList.toggle('on',name==='data');
+  if(name==='train') try{ if(!TRN.on) trIdleUI(); }catch(e){}
   if(name==='tours'&&typeof TOUR!=='undefined'&&TOUR.sel){ const a=byId.get(TOUR.sel); if(a) requestAnimationFrame(()=>drawProfile($('#prof'),a)); }
 }
 document.querySelector('.tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(!b) return;
@@ -2599,7 +2655,7 @@ async function hrDisconnect(){
 }
 const hrLive=()=>HR.conn&&HR.bpm&&Date.now()-HR.t<6000?HR.bpm:0;
 function hrShow(){
-  const v=hrLive(), s=v?String(v):'–';
+  const v=hrLive(), s=v?String(v):'–'; const tb=$('#trHrBpm'); if(tb) tb.textContent=s;
   ['#rhP','#rpP'].forEach(q=>{ const el=$(q); if(el){ el.hidden=!HR.dev||!REC.on; el.lastChild.textContent=' '+s; } });
   const big=$('#hrBpm'); if(big) big.textContent=v?s:'–';
 }
@@ -2635,6 +2691,168 @@ function hrZonesHtml(a){
     <div class="hrz-l">${pc.map((p,i)=>`<span><i style="background:${ZONE_C[i]}"></i>Z${i+1} ${p} % · ${fmtDur(r.z[i])}</span>`).join('')}</div>
     <p class="note">Bezogen auf Maximalpuls ${r.mx}${ls.get('hrMax',0)?'':' (geschätzt aus deinen Touren, in den Einstellungen festlegen)'}.</p></div>`;
 }
+/* ---------- Training auf der Rolle: nur Puls + Stoppuhr / Timer / Intervalle ---------- */
+const TRN={mode:ls.get('tr.mode','int'),timer:ls.get('tr.timer',30*60),
+  iv:ls.get('tr.iv',{warm:600,work:180,rest:90,rounds:6,cool:300}),
+  on:false,paused:false,t0:0,pauseAt:0,pauseSum:0,hr:[],laps:[],tick:null,lastPh:-1,beeped:-1};
+const PH_C={warm:'#4fa3d8',work:'#d93025',rest:'#2f9e6a',cool:'#7a8a99',free:'#1c2227'};
+const PH_N={warm:'Aufwärmen',work:'Belastung',rest:'Pause',cool:'Ausfahren',free:'Frei weiter'};
+const mmss=s=>{ s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s/60)%60, x=s%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
+function trPlan(){ const v=TRN.iv, p=[]; if(v.warm) p.push(['warm',v.warm]);
+  for(let r=1;r<=v.rounds;r++){ p.push(['work',v.work,r]); if(v.rest&&r<v.rounds) p.push(['rest',v.rest,r]); }
+  if(v.cool) p.push(['cool',v.cool]); return p; }
+function trSetHtml(){
+  const st=(k,lab,sub,val)=>`<div class="tr-step"><span>${lab}${sub?`<small>${sub}</small>`:''}</span><div class="st"><button data-st="${k}" data-d="-1" aria-label="weniger">−</button><output>${val}</output><button data-st="${k}" data-d="1" aria-label="mehr">+</button></div></div>`;
+  if(TRN.mode==='watch') return `<p class="note" style="margin:0">Die Uhr läuft einfach mit, bis du beendest.</p>`;
+  if(TRN.mode==='timer') return `<div class="tr-set">${st('timer','Dauer','zählt rückwärts, am Ende Signal – danach läuft die Uhr weiter',mmss(TRN.timer))}</div>`;
+  const v=TRN.iv, pl=trPlan(), tot=pl.reduce((a,x)=>a+x[1],0);
+  return `<div class="tr-set">${st('warm','Aufwärmen','',v.warm?mmss(v.warm):'aus')}${st('work','Belastung','',mmss(v.work))}${st('rest','Pause','',v.rest?mmss(v.rest):'aus')}${st('rounds','Runden','',v.rounds)}${st('cool','Ausfahren','',v.cool?mmss(v.cool):'aus')}
+    <div class="tr-plan">${pl.map(x=>`<i style="flex:${x[1]};background:${PH_C[x[0]]}"></i>`).join('')}</div>
+    <p class="note" style="margin:0">Gesamt ${mmss(tot)} · Signalton und Vibration bei jedem Wechsel, 3 kurze Töne vorher.</p></div>`;
+}
+const TR_STEP={timer:[60,60,5*3600],warm:[60,0,3600],work:[15,15,3600],rest:[15,0,1800],rounds:[1,1,40],cool:[60,0,3600]};
+function trIdleUI(){
+  document.querySelectorAll('#trMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===TRN.mode));
+  $('#trSet').innerHTML=trSetHtml();
+  $('#trHrName').textContent=HR.dev?HR.dev.name:'Kein Pulsgurt gekoppelt';
+  $('#trHrState').textContent=!HR.dev?'Unter „Aufnahme“ einen Pulsgurt koppeln.':HR.conn?'verbunden':'verbindet sich beim Start';
+  $('#trHrBpm').textContent=hrLive()||'–';
+}
+$('#trMode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; TRN.mode=b.dataset.m; ls.set('tr.mode',TRN.mode); trIdleUI(); };
+$('#trSet').onclick=e=>{ const b=e.target.closest('[data-st]'); if(!b) return; const k=b.dataset.st, [d,lo,hi]=TR_STEP[k], dir=+b.dataset.d;
+  if(k==='timer'){ TRN.timer=Math.min(hi,Math.max(lo,TRN.timer+dir*d)); ls.set('tr.timer',TRN.timer); }
+  else { TRN.iv[k]=Math.min(hi,Math.max(lo,TRN.iv[k]+dir*d)); ls.set('tr.iv',TRN.iv); } trIdleUI(); };
+const trEl=()=>TRN.on?((TRN.paused?TRN.pauseAt:Date.now())-TRN.t0-TRN.pauseSum)/1000:0;
+function trState(t){ // aktuelle Phase, Restzeit, Fortschritt
+  if(TRN.mode==='watch') return {ph:'free',name:'Stoppuhr',clock:t,f:0,next:''};
+  if(TRN.mode==='timer'){ const r=TRN.timer-t; return r>0?{ph:'work',name:'Timer',clock:r,f:t/TRN.timer,next:`Ende um ${fmtTime(Date.now()+r*1000)}`,idx:0,left:r}:{ph:'free',name:'Zeit um · läuft weiter',clock:-r,f:1,next:'',idx:1}; }
+  const pl=trPlan(); let a=0;
+  for(let i=0;i<pl.length;i++){ const [k,d,r]=pl[i]; if(t<a+d){ const n=pl[i+1];
+      return {ph:k,name:PH_N[k]+(k==='work'?` ${r}/${TRN.iv.rounds}`:''),clock:a+d-t,f:(t-a)/d,idx:i,left:a+d-t,
+        next:n?`danach ${PH_N[n[0]]}${n[0]==='work'?' '+n[2]+'/'+TRN.iv.rounds:''} · ${mmss(n[1])}`:'danach frei weiter'}; } a+=d; }
+  return {ph:'free',name:PH_N.free,clock:t-a,f:1,next:'Plan geschafft 💪',idx:pl.length};
+}
+let trAC=null; function trBeep(f=880,ms=140){ try{ trAC=trAC||new (window.AudioContext||window.webkitAudioContext)(); const o=trAC.createOscillator(), g=trAC.createGain(); o.frequency.value=f; g.gain.value=.25; o.connect(g); g.connect(trAC.destination); o.start(); o.stop(trAC.currentTime+ms/1000); }catch(e){} }
+function trRender(){
+  const t=trEl(), s=trState(t), bpm=hrLive();
+  if(TRN.on&&!TRN.paused&&bpm){ const sec=Math.round(t); const last=TRN.hr[TRN.hr.length-1]; if(!last||last[0]!==sec) TRN.hr.push([sec,bpm]); }
+  if(s.idx!==undefined&&s.idx!==TRN.lastPh){ if(TRN.lastPh>=0){ trBeep(1320,450); try{ navigator.vibrate&&navigator.vibrate([300,120,300]); }catch(e){} } TRN.lastPh=s.idx; }
+  if(s.left!==undefined&&s.left<=3.05&&s.left>0){ const k=Math.ceil(s.left); if(k!==TRN.beeped){ TRN.beeped=k; trBeep(880,120); } }
+  const pc=PH_C[s.ph]; $('#trLive').style.setProperty('--pc',pc);
+  $('#trPhase').textContent=TRN.paused?'Pausiert':s.name; $('#trClock').textContent=mmss(s.clock);
+  $('#trBar').style.width=(s.f*100)+'%'; $('#trNext').textContent=s.next||'';
+  $('#trBpm').textContent=bpm||'–';
+  const mx=hrMaxUser(); if(bpm&&mx){ let k=0; while(k<4&&bpm>=ZONE_P[k]*mx) k++; $('#trZone').textContent=`Z${k+1} · ${Math.round(bpm/mx*100)} %`; $('#trHrBig').style.setProperty('--zc',ZONE_C[k]); $('#trZone').hidden=false; } else $('#trZone').hidden=true;
+  const v=TRN.hr.map(x=>x[1]); $('#trTot').textContent=mmss(t);
+  $('#trAvg').textContent=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):'–'; $('#trMax').textContent=v.length?Math.max(...v):'–';
+  $('#trKc').textContent=fmt0.format(trKcal());
+  if(TRN.laps.length){ const l0=TRN.laps[TRN.laps.length-1]; $('#trLapInfo').hidden=false; $('#trLapInfo').textContent=`Runde ${TRN.laps.length+1} · ${mmss(t-l0)}  (letzte ${mmss(l0-(TRN.laps[TRN.laps.length-2]||0))})`; }
+  trChart();
+}
+function trKcal(){ // Keytel-Formel aus Puls, Gewicht, Alter, Geschlecht (wie bei den Touren)
+  const w=+ls.get('bodyW',0), y=+ls.get('bodyY',0), sx=ls.get('bodyS','m'); if(!w||!y) return 0; const age=new Date().getFullYear()-y; let k=0;
+  for(let i=1;i<TRN.hr.length;i++){ const dt=TRN.hr[i][0]-TRN.hr[i-1][0]; if(dt<=0||dt>10) continue; const h=TRN.hr[i][1];
+    const m=sx==='w'?(-20.4022+0.4472*h-0.1263*w+0.074*age):(-55.0969+0.6309*h+0.1988*w+0.2017*age); if(m>0) k+=m/4.184*dt/60; }
+  return k; }
+function trChart(){
+  const cv=$('#trChart'); if(!cv||cv.offsetParent===null) return; const dpr=devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  if(cv.width!==w*dpr){ cv.width=w*dpr; cv.height=h*dpr; } const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  const H=TRN.hr; const t=trEl(), span=Math.max(300,Math.min(t,600)), t0=t-span;
+  // Phasen als Hintergrund
+  if(TRN.mode==='int'){ let a=0; for(const [k,d] of trPlan()){ const x0=(a-t0)/span*w, x1=(a+d-t0)/span*w; if(x1>0&&x0<w){ g.fillStyle=PH_C[k]; g.globalAlpha=.12; g.fillRect(Math.max(0,x0),0,Math.min(w,x1)-Math.max(0,x0),h); } a+=d; } g.globalAlpha=1; }
+  const pts=H.filter(x=>x[0]>=t0); if(pts.length<2) return; const lo=Math.min(...pts.map(x=>x[1]))-8, hi=Math.max(...pts.map(x=>x[1]))+8;
+  g.strokeStyle='#d32f2f'; g.lineWidth=2.5; g.lineJoin='round'; g.beginPath();
+  pts.forEach((p,i)=>{ const x=(p[0]-t0)/span*w, y=h-(p[1]-lo)/(hi-lo)*h; i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke();
+  g.fillStyle=cssVar('--muted'); g.font='11px '+cssVar('--f-num'); g.fillText(Math.round(hi-8),4,12); g.fillText(Math.round(lo+8),4,h-4);
+}
+$('#trGo').onclick=async()=>{
+  if(!HR.dev){ toast('Erst unter „Aufnahme“ einen Pulsgurt koppeln.',5000); return; }
+  Object.assign(TRN,{on:true,paused:false,t0:Date.now(),pauseSum:0,hr:[],laps:[],lastPh:-1,beeped:-1}); $('#trLapInfo').hidden=true;
+  hrRecStart(); try{ TRN.wl=await navigator.wakeLock.request('screen'); }catch(e){}
+  document.body.classList.add('train-on'); $('#trIdle').hidden=true; $('#trLive').hidden=false; trBeep(990,200);
+  TRN.tick=setInterval(trRender,250); trRender();
+};
+/* ---------- Abgelegte Trainings (eigener Speicher, getrennt von den Touren) ---------- */
+const TRS={list:[],sel:null};
+const trLabel=t=>t.mode==='int'?`Intervalle ${t.plan.rounds}× ${mmss(t.plan.work)}${t.plan.rest?' / '+mmss(t.plan.rest):''}`:t.mode==='timer'?`Timer ${mmss(t.plan.timer)}`:'Stoppuhr';
+function trStats(t){ const v=t.bpm, n=v.length; let sm=0,mx=0; for(const x of v){ sm+=x; if(x>mx) mx=x; } return {avg:n?Math.round(sm/n):0,max:mx}; }
+function trKcalOf(t){ const w=+ls.get('bodyW',0), y=+ls.get('bodyY',0), sx=ls.get('bodyS','m'); if(!w||!y) return 0; const age=new Date(t.d).getFullYear()-y; let k=0;
+  for(let i=1;i<t.sec.length;i++){ const dt=t.sec[i]-t.sec[i-1]; if(dt<=0||dt>10) continue; const h=t.bpm[i];
+    const m=sx==='w'?(-20.4022+0.4472*h-0.1263*w+0.074*age):(-55.0969+0.6309*h+0.1988*w+0.2017*age); if(m>0) k+=m/4.184*dt/60; } return k; }
+function trZonesOf(t){ const mx=hrMaxUser(); if(!mx||t.sec.length<2) return null; const z=[0,0,0,0,0];
+  for(let i=1;i<t.sec.length;i++){ const dt=t.sec[i]-t.sec[i-1]; if(dt<=0||dt>10) continue; let k=0; while(k<4&&t.bpm[i]>=ZONE_P[k]*mx) k++; z[k]+=dt; }
+  const tot=z.reduce((a,b)=>a+b,0); return tot?{z,tot,mx}:null; }
+async function trLoad(){ try{ TRS.list=(await idb.all('meta')).filter(m=>m.k.startsWith('train:')).sort((a,b)=>b.d-a.d); }catch(e){} trListUI(); }
+function trListUI(){
+  const el=$('#trList'); if(!el) return;
+  if(!TRS.list.length){ el.innerHTML=''; return; }
+  el.innerHTML=`<h3>Deine Trainings</h3><ul class="trl">${TRS.list.map(t=>{ const st=trStats(t);
+    return `<li data-trn="${esc(t.k)}"><b>${fmtDate(t.d)} · ${mmss(t.dur)}</b><em>${st.avg||'–'}<small>Ø bpm</small></em><span>${esc(trLabel(t))} · max ${st.max||'–'} · ${fmt0.format(trKcalOf(t))} kcal</span></li>`; }).join('')}</ul>`;
+}
+function trView(k){
+  const t=TRS.list.find(x=>x.k===k); if(!t) return; TRS.sel=k; const st=trStats(t), zr=trZonesOf(t);
+  $('#trIdle').hidden=true; const v=$('#trView'); v.hidden=false;
+  v.innerHTML=`<button class="btn" id="trvBack">← Alle Trainings</button>
+    <div><h2 style="margin:0">${fmtDate(t.d)}, ${fmtTime(t.d)}</h2><div class="kst" style="margin-top:4px;color:var(--muted)">${esc(trLabel(t))}</div></div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${mmss(t.dur)}</div><div class="l">Dauer</div></div>
+      <div class="tile"><div class="v hrv">${st.avg||'–'}<small>bpm</small></div><div class="l">Ø Puls</div></div>
+      <div class="tile"><div class="v hrv">${st.max||'–'}<small>bpm</small></div><div class="l">Max. Puls</div></div>
+      <div class="tile"><div class="v">${fmt0.format(trKcalOf(t))}<small>kcal</small></div><div class="l">Kalorien</div></div>
+    </div>
+    <div><h3>Puls${t.mode==='int'?' und Phasen':''}</h3><canvas class="trv-chart" id="trvChart"></canvas></div>
+    ${zr?`<div><h3>Zeit in Pulszonen</h3><div class="hrz">${zr.z.map((x,i)=>x?`<i style="width:${x/zr.tot*100}%;background:${ZONE_C[i]}"></i>`:'').join('')}</div>
+      <div class="hrz-l">${zr.z.map((x,i)=>`<span><i style="background:${ZONE_C[i]}"></i>Z${i+1} ${Math.round(x/zr.tot*100)} % · ${fmtDur(x)}</span>`).join('')}</div></div>`:''}
+    ${trLapsHtml(t)}
+    <button class="btn danger" id="trvDel">Training löschen</button>`;
+  requestAnimationFrame(()=>trDrawFull($('#trvChart'),t));
+  $('#trvBack').onclick=trBack;
+  const del=$('#trvDel'); let arm=null;
+  del.onclick=async()=>{ if(!arm){ del.textContent='Wirklich löschen? Nochmal tippen'; arm=setTimeout(()=>{ arm=null; del.textContent='Training löschen'; },4000); return; }
+    await idb.del('meta',t.k).catch(()=>{}); TRS.list=TRS.list.filter(x=>x!==t); trBack(); toast('Training gelöscht.'); };
+  const ps=$('.panes'); if(ps) ps.scrollTop=0;
+}
+function trLapsHtml(t){
+  if(!t.laps||!t.laps.length) return ''; const b=[0,...t.laps,t.dur], rows=[];
+  for(let i=0;i<b.length-1;i++){ let sm=0,n=0,mx=0; for(let j=0;j<t.sec.length;j++){ const x=t.sec[j]; if(x>=b[i]&&x<b[i+1]){ sm+=t.bpm[j]; n++; if(t.bpm[j]>mx) mx=t.bpm[j]; } }
+    rows.push(`<tr><td>${i+1}</td><td>${mmss(b[i+1]-b[i])}</td><td class="hrv">${n?Math.round(sm/n):'–'}</td><td class="hrv">${mx||'–'}</td></tr>`); }
+  return `<div><h3>Runden</h3><table class="trlaps"><tr><th>Runde</th><th>Dauer</th><th>Ø Puls</th><th>Max</th></tr>${rows.join('')}</table></div>`;
+}
+function trBack(){ TRS.sel=null; $('#trView').hidden=true; $('#trIdle').hidden=false; trIdleUI(); trListUI(); }
+function trDrawFull(cv,t){
+  if(!cv) return; const dpr=devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight, L=30, B=16;
+  cv.width=w*dpr; cv.height=h*dpr; const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  const span=Math.max(t.dur,60), X=x=>L+x/span*(w-L), lo=Math.min(...t.bpm)-6, hi=Math.max(...t.bpm)+6, Y=v=>(h-B)-(v-lo)/(hi-lo)*(h-B-4);
+  if(t.mode==='int'){ let a=0; const keep=TRN.iv; TRN.iv=t.plan; for(const [k,d] of trPlan()){ g.fillStyle=PH_C[k]; g.globalAlpha=.13; g.fillRect(X(a),0,X(Math.min(a+d,span))-X(a),h-B); a+=d; if(a>=span) break; } TRN.iv=keep; g.globalAlpha=1; }
+  g.fillStyle=cssVar('--muted'); g.font='11px '+cssVar('--f-num'); g.textAlign='right';
+  for(const v of niceTicks(lo,hi,3)){ const y=Y(v); if(y<8||y>h-B) continue; g.fillText(v,L-5,y+4); g.strokeStyle=cssVar('--line'); g.setLineDash([3,4]); g.beginPath(); g.moveTo(L,y); g.lineTo(w,y); g.stroke(); }
+  g.setLineDash([]); g.textAlign='center'; const st=span>2400?600:span>900?300:60;
+  for(let x=0;x<=span;x+=st) g.fillText(Math.round(x/60)+"'",X(x),h-3);
+  if(t.laps) for(const l of t.laps){ const x=X(l); g.strokeStyle=cssVar('--ink'); g.globalAlpha=.45; g.setLineDash([2,3]); g.beginPath(); g.moveTo(x,0); g.lineTo(x,h-B); g.stroke(); g.setLineDash([]); g.globalAlpha=1; }
+  if(t.sec.length<2) return; g.strokeStyle='#d32f2f'; g.lineWidth=2; g.lineJoin='round'; g.beginPath();
+  for(let i=0;i<t.sec.length;i++){ const x=X(t.sec[i]), y=Y(t.bpm[i]); i&&t.sec[i]-t.sec[i-1]<=10?g.lineTo(x,y):g.moveTo(x,y); } g.stroke();
+}
+const trToJSON=t=>({k:t.k,id:t.id,d:t.d,dur:t.dur,mode:t.mode,plan:t.plan,sec:Array.from(t.sec),bpm:Array.from(t.bpm),laps:t.laps?Array.from(t.laps):[]});
+const trFromJSON=o=>o&&o.id&&Array.isArray(o.sec)&&Array.isArray(o.bpm)&&o.sec.length===o.bpm.length?{k:'train:'+o.id,id:String(o.id),d:+o.d,dur:+o.dur||0,mode:o.mode||'watch',plan:o.plan||{},
+  sec:Uint16Array.from(o.sec),bpm:Uint8Array.from(o.bpm),laps:Uint16Array.from(Array.isArray(o.laps)?o.laps:[])}:null;
+async function trMerge(arr){ const have=new Set(TRS.list.map(t=>t.id)), fresh=(arr||[]).map(trFromJSON).filter(t=>t&&isFinite(t.d)&&!have.has(t.id));
+  if(fresh.length){ await idb.put('meta',fresh).catch(()=>{}); TRS.list.push(...fresh); TRS.list.sort((a,b)=>b.d-a.d); if(!TRS.sel) trListUI(); } return fresh.length; }
+$('#trList').onclick=e=>{ const li=e.target.closest('[data-trn]'); if(li) trView(li.dataset.trn); };
+async function trFinish(){
+  clearInterval(TRN.tick); const dur=Math.round(trEl()); TRN.on=false; hrRecStop(); try{ TRN.wl&&TRN.wl.release(); }catch(e){}
+  document.body.classList.remove('train-on'); $('#trLive').hidden=true; $('#trIdle').hidden=false;
+  if(TRN.hr.length<10||dur<60){ trIdleUI(); toast('Training zu kurz – nicht gespeichert.'); return; }
+  const id=Date.now().toString(36), t={k:'train:'+id,id,d:TRN.t0,dur,mode:TRN.mode,
+    plan:TRN.mode==='int'?{...TRN.iv}:TRN.mode==='timer'?{timer:TRN.timer}:{},
+    sec:Uint16Array.from(TRN.hr,x=>x[0]), bpm:Uint8Array.from(TRN.hr,x=>x[1]), laps:Uint16Array.from(TRN.laps)};
+  await idb.put('meta',[t]).catch(()=>{}); TRS.list.unshift(t); trIdleUI(); trListUI(); toast('Training gespeichert.');
+}
+(()=>{ const b=$('#trStop'); let arm=null;
+  b.onclick=()=>{ if(!arm){ b.textContent='Wirklich beenden?'; arm=setTimeout(()=>{ arm=null; b.textContent='Beenden'; },3500); return; }
+    clearTimeout(arm); arm=null; b.textContent='Beenden'; trFinish(); }; })();
+$('#trLap').onclick=()=>{ if(!TRN.on) return; const t=Math.round(trEl()); if(t-(TRN.laps[TRN.laps.length-1]||0)<3) return; TRN.laps.push(t); trBeep(1100,120); try{ navigator.vibrate&&navigator.vibrate(80); }catch(e){} trRender(); };
+trIdleUI();
+$('#trPause').onclick=()=>{ if(TRN.paused){ TRN.pauseSum+=Date.now()-TRN.pauseAt; TRN.paused=false; $('#trPause').textContent='Pause'; } else { TRN.pauseAt=Date.now(); TRN.paused=true; $('#trPause').textContent='Weiter'; } trRender(); };
 $('#hrPair').onclick=hrPair;
 $('#hrConn').onclick=()=>hrConnect(true);
 $('#hrForget').onclick=async()=>{ await hrDisconnect(); HR.dev=null; ls.set('hr.dev',null); HR.bat=null; hrUI(); toast('Pulsgurt entfernt.'); };
@@ -2689,12 +2907,13 @@ async function importBackup(f){
     const arr=Array.isArray(j)?j.map(actFromLegacy):(j&&Array.isArray(j.acts)?j.acts.map(actFromJSON):null);
     if(!arr) throw new Error('Format');
     const {fresh,dup}=await mergeActs(arr); if(fresh.length) fitActs();
-    toast(`${fresh.length} Touren aus dem Backup geladen`+(dup?`, ${dup} schon vorhanden`:'')+'.',5000);
+    const nt=j&&Array.isArray(j.trains)?await trMerge(j.trains):0;
+    toast(`${fresh.length} Touren aus dem Backup geladen`+(nt?`, ${nt} Trainings`:'')+(dup?`, ${dup} schon vorhanden`:'')+'.',5000);
   }catch(e){ toast('Die Backup-Datei konnte nicht gelesen werden.',5000); }
 }
 $('#btnBackup').onclick=async()=>{
   if(!S.acts.length){ toast('Noch keine Touren zum Sichern.'); return; }
-  const blob=new Blob([JSON.stringify({format:'trail-log-backup',version:2,acts:S.acts.map(actToJSON)})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({format:'trail-log-backup',version:2,acts:S.acts.map(actToJSON),trains:TRS.list.map(trToJSON)})],{type:'application/json'});
   const d=new Date();
   let where;
   try{ where=await saveBlob(blob,`trail-log-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,{downloads:true}); }catch(e){ toast('Das Backup konnte nicht gespeichert werden.',5000); return; }
@@ -2734,8 +2953,13 @@ async function syncRun(){
       const r=await syncReq('put',{acts:send.slice(i,i+B).map(actToJSON)}); sent+=+r.added||0; chg+=+r.upd||0; }
     for(let i=0;i<want.length;i+=B){ syncState(`Hole Touren vom PC … ${i}/${want.length}`);
       const r=await syncReq('get',{ids:want.slice(i,i+B)}); const m=await mergeActs((r.acts||[]).map(actFromJSON)); got+=m.fresh.length; chg+=m.upd; }
-    await syncReq('done',{sent,got}).catch(()=>{});
-    const t=`Abgeglichen um ${hhmm()} · ${sent} an den PC, ${got} vom PC`+(chg?`, ${chg} zugeschnitten`:'')+(sent||got||chg?'':' (alles schon gleich)');
+    // Trainings (eigener Bereich): nur neue, in beide Richtungen
+    let tS=0,tG=0; if(Array.isArray(L.trains)){ const pcT=new Set(L.trains), mine=new Set(TRS.list.map(t=>t.id));
+      const tsend=TRS.list.filter(t=>!pcT.has(t.id)), twant=L.trains.filter(id=>!mine.has(id));
+      for(let i=0;i<tsend.length;i+=B){ syncState(`Sende Trainings … ${i}/${tsend.length}`); const r=await syncReq('put',{acts:[],trains:tsend.slice(i,i+B).map(trToJSON)}); tS+=+r.tadded||0; }
+      for(let i=0;i<twant.length;i+=B){ syncState(`Hole Trainings … ${i}/${twant.length}`); const r=await syncReq('get',{ids:[],tids:twant.slice(i,i+B)}); tG+=await trMerge(r.trains); } }
+    await syncReq('done',{sent,got,tS,tG}).catch(()=>{});
+    const t=`Abgeglichen um ${hhmm()} · ${sent} an den PC, ${got} vom PC`+(chg?`, ${chg} zugeschnitten`:'')+(tS||tG?` · Trainings ${tS} hin, ${tG} her`:'')+(sent||got||chg||tS||tG?'':' (alles schon gleich)');
     ls.set('syncLast',t); syncState(t);
   }catch(e){
     const m=String(e&&e.message||e);
@@ -2761,10 +2985,12 @@ if(window.desktop&&desktop.onSync){ // Linux-Version: wartet auf das Handy
   desktop.syncInfo().then(i=>{ $('#syncPcIp').textContent=i.ips.length?i.ips.join(', '):'kein Netzwerk'; $('#syncPcCode').textContent=i.code; showPc(i); });
   let inc=0;
   desktop.onSync(async(op,data)=>{
-    if(op==='list'){ busy=true; syncState('Handy ist verbunden …'); } if(op==='list') return {acts:S.acts.map(a=>[a.id,a.d,a.dist,a.ed||0])};
-    if(op==='get'){ const ids=new Set(Array.isArray(data.ids)?data.ids:[]); return {acts:S.acts.filter(a=>ids.has(a.id)).map(actToJSON)}; }
-    if(op==='put'){ const m=await mergeActs((Array.isArray(data.acts)?data.acts:[]).map(actFromJSON)); inc+=m.fresh.length+m.upd; syncState(`Empfange Touren vom Handy … ${inc}`); return {added:m.fresh.length,dup:m.dup,upd:m.upd}; }
-    if(op==='done'){ const t=`Abgeglichen um ${hhmm()} · ${+data.sent||0} vom Handy, ${+data.got||0} ans Handy`; inc=0; busy=false; until=0; clearInterval(tick); ls.set('syncLast',t); syncState(t);
+    if(op==='list'){ busy=true; syncState('Handy ist verbunden …'); } if(op==='list') return {acts:S.acts.map(a=>[a.id,a.d,a.dist,a.ed||0]),trains:TRS.list.map(t=>t.id)};
+    if(op==='get'){ const ids=new Set(Array.isArray(data.ids)?data.ids:[]), tids=new Set(Array.isArray(data.tids)?data.tids:[]);
+      return {acts:S.acts.filter(a=>ids.has(a.id)).map(actToJSON),trains:TRS.list.filter(t=>tids.has(t.id)).map(trToJSON)}; }
+    if(op==='put'){ const m=await mergeActs((Array.isArray(data.acts)?data.acts:[]).map(actFromJSON)); const ta=Array.isArray(data.trains)?await trMerge(data.trains):0;
+      inc+=m.fresh.length+m.upd+ta; syncState(`Empfange vom Handy … ${inc}`); return {added:m.fresh.length,dup:m.dup,upd:m.upd,tadded:ta}; }
+    if(op==='done'){ const t=`Abgeglichen um ${hhmm()} · ${+data.sent||0} vom Handy, ${+data.got||0} ans Handy`+((+data.tS||+data.tG)?` · Trainings ${+data.tS||0} vom Handy, ${+data.tG||0} ans Handy`:''); inc=0; busy=false; until=0; clearInterval(tick); ls.set('syncLast',t); syncState(t);
       if(+data.sent) { fitActs(); toast(`${data.sent} neue Touren vom Handy`,5000); } return {ok:true}; }
     throw new Error('unbekannt');
   });
@@ -3498,6 +3724,7 @@ function phInit(meta){
   if(!S.acts.length){ openTab('data'); sheet.classList.add('open'); }
   setPeek(); autoPois(); restoreCheck();
   try{ phInit(metaAll); }catch(e){ console.error(e); }
+  trLoad();
   kInit();
 })();
 </script>
