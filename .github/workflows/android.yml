@@ -210,8 +210,42 @@ jobs:
               @Override
               public void onAccuracyChanged(Sensor s, int a) {}
 
+              /* Drucksensor (Barometer) für genauere Höhenmeter: eigener Listener, getrennt vom Kompass.
+                 Sendet höchstens 1x pro Sekunde den geglätteten Luftdruck in hPa. */
+              private double baroP = 0; private long baroSent = 0;
+              private final SensorEventListener baroL = new SensorEventListener() {
+                  @Override public void onSensorChanged(SensorEvent e) {
+                      double p = e.values[0]; if (p < 100 || p > 1200) return;
+                      baroP = baroP == 0 ? p : baroP + 0.2 * (p - baroP);
+                      long now = System.currentTimeMillis();
+                      if (now - baroSent < 1000) return; baroSent = now;
+                      JSObject r = new JSObject(); r.put("p", baroP); r.put("t", now);
+                      notifyListeners("baro", r);
+                  }
+                  @Override public void onAccuracyChanged(Sensor s, int a) {}
+              };
+              private Sensor baroSensor() {
+                  if (sm == null) sm = (SensorManager) getContext().getSystemService(android.content.Context.SENSOR_SERVICE);
+                  return sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_PRESSURE);
+              }
+              @PluginMethod
+              public void baroInfo(PluginCall call) {
+                  Sensor s = baroSensor(); JSObject r = new JSObject();
+                  r.put("has", s != null); if (s != null) r.put("name", s.getName()); r.put("p", baroP);
+                  call.resolve(r);
+              }
+              @PluginMethod
+              public void startBaro(PluginCall call) {
+                  Sensor s = baroSensor(); if (s == null) { call.reject("Kein Drucksensor"); return; }
+                  sm.unregisterListener(baroL); baroP = 0;
+                  sm.registerListener(baroL, s, SensorManager.SENSOR_DELAY_NORMAL);
+                  call.resolve();
+              }
+              @PluginMethod
+              public void stopBaro(PluginCall call) { if (sm != null) sm.unregisterListener(baroL); call.resolve(); }
+
               @Override
-              protected void handleOnDestroy() { if (sm != null) sm.unregisterListener(this); }
+              protected void handleOnDestroy() { if (sm != null) { sm.unregisterListener(this); sm.unregisterListener(baroL); } }
               static TrailWidgetPlugin instance;
               static String pending;
 

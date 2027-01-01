@@ -459,6 +459,7 @@ canvas.prof{width:100%;height:120px;display:block;touch-action:none;cursor:cross
         <div class="hr-top"><div><b id="hrName">Kein Pulsgurt gekoppelt</b><div class="kst" id="hrState"></div></div><span class="hr-bpm" id="hrBpm" hidden>–</span></div>
         <div class="kbtns"><button class="btn" id="hrPair">Pulsgurt verbinden</button><button class="btn" id="hrConn" hidden>Verbinden</button><button class="btn" id="hrForget" hidden>Entfernen</button></div>
       </div>
+      <p class="note" id="baroInfo" hidden></p>
       <div class="stack recp" id="navBox">
         <h3 style="margin:0">Route</h3>
         <div id="navNone">
@@ -867,7 +868,7 @@ function buildAct(id,trk,meta){
     if(i>0){ const dd=haversine(trk.lat[i-1],trk.lon[i-1],a,o); if(dd<600) dist+=dd;
       const dt=(trk.t[i]-trk.t[i-1])/1000; if(dt>0&&dt<30&&dd/dt>0.5) mv+=dt; }
     const el=trk.ele[i];
-    if(isFinite(el)){ if(ref===null) ref=el; else if(el-ref>4){ gain+=el-ref; ref=el; } else if(ref-el>4) ref=el; }
+    if(isFinite(el)){ const th=trk.hyst||4; if(ref===null) ref=el; else if(el-ref>th){ gain+=el-ref; ref=el; } else if(ref-el>th) ref=el; }
     const tt=trk.t[i]; if(isFinite(tt)){ if(isNaN(t0)) t0=tt; t1=tt; }
     if(H&&H[i]>0){ hS+=H[i]; hN++; if(H[i]>hM) hM=H[i]; }
     if(i>0){ const dx=(o-ko)*Math.cos(a*D2R)*111320, dy=(a-kl)*110540; if(dx*dx+dy*dy>=64 || i===n-1){ keep.push(a,o); keepE.push(isFinite(el)?el:NaN); keepT.push(trk.t?trk.t[i]:NaN); if(keepH) keepH.push(H[i]||0); kl=a; ko=o; } }
@@ -1737,6 +1738,7 @@ function openTab(name){
   document.body.classList.toggle('stats-wide',name==='stats'||name==='train');
   $('#btnSet').classList.toggle('on',name==='data');
   if(name==='train') try{ if(!TRN.on) trIdleUI(); }catch(e){}
+  try{ if(name==='rec'&&!BARO.peek){ BARO.peek=true; baroStart().then(()=>baroUI()); } else if(name!=='rec'&&BARO.peek){ BARO.peek=false; baroStop(); } }catch(e){}
   if(name==='tours'&&typeof TOUR!=='undefined'&&TOUR.sel){ const a=byId.get(TOUR.sel); if(a) requestAnimationFrame(()=>drawProfile($('#prof'),a)); }
 }
 document.querySelector('.tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(!b) return;
@@ -2137,7 +2139,7 @@ function renderDetail(a){
     <div><h2 class="dh">${esc(a.n)}</h2><p class="note">${fmtDate(a.d)}, ${fmtTime(a.d)} · ${esc(typeLabel(a.t))}</p></div>
     <div class="tiles">
       <div class="tile"><div class="v">${fmt1.format(a.dist/1000)}<small>km</small></div><div class="l">Strecke</div></div>
-      <div class="tile"><div class="v">${fmt0.format(a.gain)}<small>Hm</small></div><div class="l">Aufstieg</div></div>
+      <div class="tile"><div class="v">${fmt0.format(a.gain)}<small>Hm</small></div><div class="l">Aufstieg${a.baro?' · Drucksensor':''}</div></div>
       <div class="tile"><div class="v sm">${fmtDur(mt)}</div><div class="l">Bewegungszeit</div></div>
       <div class="tile"><div class="v">${sp?fmt1.format(sp):'–'}<small>km/h</small></div><div class="l">Ø Tempo</div></div>
       ${(()=>{ const r=kcalOf(a); return r.k?`<div class="tile"><div class="v">${r.est?'≈':''}${fmt0.format(r.k)}<small>kcal</small></div><div class="l">Kalorien${r.est?' (geschätzt)':''}</div></div>`:''; })()}
@@ -2464,6 +2466,29 @@ function recWarn(kind){
     ? '<b>Standort ist für diese Seite blockiert.</b><br>In Chrome: Schloss-/Einstellungs-Symbol neben der Adresse → Berechtigungen → Standort → Zulassen. Danach die Seite neu laden. Wenn es kein Symbol gibt: Chrome → Einstellungen → Websiteeinstellungen → Standort.'
     : '<b>Hier ist kein Standortzugriff möglich.</b><br>Der Browser erlaubt GPS nur auf Seiten mit https:// (oder localhost). Eine direkt aus „Downloads" geöffnete Datei (file:// oder content://) fragt deshalb nie nach. Die App muss über eine https-Adresse geöffnet werden, zum Beispiel über GitHub Pages.';
 }
+/* ---------- Drucksensor: Auf und Ab vom Luftdruck, absolute Höhe langsam ans GPS angelehnt ---------- */
+const BARO={has:null,p:0,t:0,off:null,lt:0,t0:0,lis:null,run:0};
+const baroPlug=()=>NATIVE?(typeof TW!=='undefined'&&TW?TW:nativePlugin('TrailWidget')):null;
+const baroH=p=>44330*(1-Math.pow(p/1013.25,0.1903)); // Höhe aus Luftdruck (Standardatmosphäre)
+async function baroStart(){ const G=baroPlug(); if(!G||!G.startBaro) return false; BARO.run++;
+  try{ if(!BARO.lis) BARO.lis=await G.addListener('baro',r=>{ BARO.p=+r.p; BARO.t=Date.now(); baroUI(); }); if(BARO.run===1) await G.startBaro(); BARO.has=true; return true; }
+  catch(e){ BARO.run--; BARO.has=false; return false; } }
+function baroStop(){ const G=baroPlug(); if(BARO.run>0) BARO.run--; if(BARO.run===0){ BARO.p=0; if(G&&G.stopBaro) G.stopBaro().catch(()=>{}); } }
+async function baroUI(){ const el=$('#baroInfo'); if(!el||!NATIVE) return; const G=baroPlug(); if(!G||!G.baroInfo) return;
+  if(BARO.has===null){ try{ const r=await G.baroInfo(); BARO.has=!!r.has; }catch(e){ BARO.has=false; } }
+  el.hidden=false; el.textContent=BARO.has?`Drucksensor gefunden${BARO.p?' · '+fmt1.format(BARO.p)+' hPa':''} – Höhenmeter werden damit gemessen.`:'Kein Drucksensor im Handy – Höhenmeter kommen vom GPS.'; }
+/* Höhe für einen GPS-Punkt: Barometer + Versatz; der Versatz folgt dem GPS langsam (anfangs 30 s, dann 5 min),
+   so gleicht sich Wetterdrift aus, einzelne GPS-Sprünge wirken kaum. null = (noch) keine Druckhöhe */
+function baroAlt(gpsAlt,ts){
+  if(!BARO.p) return null;
+  if(Date.now()-BARO.t>5000){ // Sensorwerte kommen kurz nicht: letzte Höhe halten statt aufs GPS zu springen
+    return BARO.off!==null&&Date.now()-BARO.t<120000&&BARO.last!=null?BARO.last:null; }
+  const hb=baroH(BARO.p), g=gpsAlt==null?null:gpsAlt;
+  if(BARO.off===null){ if(g==null) return null; BARO.off=g-hb; BARO.lt=ts; BARO.t0=ts; return BARO.last=hb+BARO.off; }
+  if(g!=null){ const d=g-hb-BARO.off, dt=Math.max(0,(ts-BARO.lt)/1000), tau=ts-BARO.t0<90000?30:300;
+    if(Math.abs(d)<60||ts-BARO.t0<90000) BARO.off+=d*Math.min(1,dt/tau); }
+  BARO.lt=ts; return BARO.last=hb+BARO.off;
+}
 async function recStart(){
   if(!NATIVE&&(!recHttps()||!navigator.geolocation)){ recWarn(); return; }
   if(!NATIVE&&navigator.permissions){ try{ const st=await navigator.permissions.query({name:'geolocation'}); if(st.state==='denied'){ recWarn('denied'); return; } }catch(e){} }
@@ -2471,7 +2496,7 @@ async function recStart(){
   // zuletzt genutzte Rad- bzw. Geh-Art für die Widgets merken
   if(['hike','walk','snowshoe'].includes(REC.type)) ls.set('lastHike',REC.type); else if(['mountainbikeride','emountainbikeride','ebikeride','ride','gravelride'].includes(REC.type)) ls.set('lastBike',REC.type);
   Object.assign(REC,{on:true,pts:[],t0:Date.now(),dist:0,follow:true,dot:null,rej:0,gain:0,ref:null,ab:[],mvAcc:0,runFrom:Date.now(),moveT:Date.now(),paused:false});
-  hrRecStart();
+  hrRecStart(); BARO.off=null; BARO.last=null; baroStart();
   recLayer.clearLayers(); selLayer.clearLayers(); TOUR.sel=null; renderTours();
   REC.line=L.polyline([],{pane:'route',interactive:false,color:'#1b7fe8',weight:5,lineJoin:'round',lineCap:'round'}).addTo(recLayer);
   try{ REC.wl=await navigator.wakeLock.request('screen'); }catch(e){}
@@ -2518,6 +2543,7 @@ function recPos(p){
   if(p.timestamp<(REC.tStart||REC.t0)-10000) return;
   if(!NATIVE&&Date.now()-p.timestamp>15000) return;
   const n=[c.latitude,c.longitude,c.altitude==null?null:Math.round(c.altitude*10)/10,p.timestamp], q=REC.pts[REC.pts.length-1];
+  { const b=baroAlt(n[2],n[3]); if(b!=null){ n[2]=Math.round(b*10)/10; n[5]=1; } } // mit Drucksensor: Höhe aus Luftdruck
   // Bewegung erkannt, wenn das GPS mind. 0,7 m/s misst ODER seit dem letzten Punkt mind. 4 m mit mehr als 0,5 m/s zurückgelegt wurden
   const sp=typeof c.speed==='number'&&isFinite(c.speed)?c.speed:0;
   if(sp>=MOVE_SPEED) recMoved();
@@ -2531,10 +2557,9 @@ function recPos(p){
   }
   if(HR.dev){ const h=hrAt(n[3]); if(h) n[4]=h; } // Puls zur Zeit des GPS-Punkts
   REC.pts.push(n);
-  if(n[2]!=null){ // Hoehenmeter live: Mittel der letzten 3 Hoehen, Schwelle 4 m gegen GPS-Rauschen
-    REC.ab.push(n[2]); if(REC.ab.length>3) REC.ab.shift();
-    const el=REC.ab.reduce((x,y)=>x+y,0)/REC.ab.length;
-    if(REC.ref===null) REC.ref=el; else if(el-REC.ref>4){ REC.gain+=el-REC.ref; REC.ref=el; } else if(REC.ref-el>4) REC.ref=el;
+  if(n[2]!=null){ // Hoehenmeter live – gleiche Rechnung wie beim Speichern: Schwelle 2 m mit Drucksensor, sonst 4 m gegen GPS-Rauschen
+    const el=n[2], th=n[5]?2:4;
+    if(REC.ref===null) REC.ref=el; else if(el-REC.ref>th){ REC.gain+=el-REC.ref; REC.ref=el; } else if(REC.ref-el>th) REC.ref=el;
   }
   const ll=[n[0],n[1]]; REC.line.addLatLng(ll);
   ME.acc=c.accuracy; meShow(n[0],n[1],c.accuracy,c.heading,c.speed||0);
@@ -2561,7 +2586,7 @@ async function recBgPrep(){
 }
 async function recStop(discard){
   try{ navigator.geolocation.clearWatch(REC.watch); }catch(e){} if(NATIVE&&REC.bgId!=null){ try{ await BG.removeWatcher({id:REC.bgId}); }catch(e){} REC.bgId=null; } clearInterval(REC.tick); try{ REC.wl&&REC.wl.release(); }catch(e){}
-  const pts=REC.pts, type=REC.type, t0=REC.t0; REC.on=false; REC.pts=[]; REC.dist=0; REC.gain=0; REC.wl=null; widgetPush(true); hrRecStop();
+  const pts=REC.pts, type=REC.type, t0=REC.t0; REC.on=false; REC.pts=[]; REC.dist=0; REC.gain=0; REC.wl=null; widgetPush(true); hrRecStop(); baroStop();
   REC.paused=false; document.body.classList.remove('recording','rec-paused'); recUI(); rotUpdate(); $('#recHud').hidden=true; $('#navHud').hidden=true; NAV.idx=0;
   if(!ME.on){ meHide(); compassStop(); } recLayer.clearLayers(); ls.set('rec',null);
   if(!discard) await saveRecording(pts,type,t0);
@@ -2570,7 +2595,8 @@ async function saveRecording(pts,type,t0){
   if(pts.length<2){ toast('Zu wenige GPS-Punkte, die Aufnahme wurde nicht gespeichert.',5000); return; }
   const trk={lat:pts.map(p=>p[0]),lon:pts.map(p=>p[1]),ele:pts.map(p=>p[2]==null?NaN:p[2]),t:pts.map(p=>p[3]),name:'',type};
   if(pts.some(p=>p[4]>0)) trk.hr=pts.map(p=>p[4]||0);
-  const act=buildAct('rec_'+t0,trk,{name:'Aufzeichnung '+fmtDate(t0)+', '+fmtTime(t0),type,date:t0});
+  const baro=pts.filter(p=>p[5]).length>pts.length*0.8; if(baro) trk.hyst=2;
+  const act=buildAct('rec_'+t0,trk,{name:'Aufzeichnung '+fmtDate(t0)+', '+fmtTime(t0),type,date:t0}); if(act&&baro) act.baro=true;
   if(!act){ toast('Die Aufnahme konnte nicht gespeichert werden.',5000); return; }
   S.acts.push(act); await idb.put('acts',[act]).catch(()=>{}); actsChanged(); openTour(act.id); toast('Tour gespeichert.');
 }
@@ -2870,14 +2896,14 @@ hrUI();
 /* ---------- Backup ---------- */
 function actToJSON(a){ return {id:a.id,n:a.n,t:a.t,d:a.d,dist:a.dist,gain:a.gain,dur:a.dur,mv:a.mv,v:a.v||1,bb:a.bb,
   c:Array.from(a.c,v=>+v.toFixed(6)), e:a.e?Array.from(a.e,v=>isFinite(v)?Math.round(v*10)/10:null):null, ts:a.ts?Array.from(a.ts):undefined,
-  hr:a.hr?Array.from(a.hr):undefined, hrA:a.hrA, hrM:a.hrM, ed:a.ed||undefined}; }
+  hr:a.hr?Array.from(a.hr):undefined, hrA:a.hrA, hrM:a.hrM, ed:a.ed||undefined, baro:a.baro||undefined}; }
 function actFromJSON(o){
   if(!o||!Array.isArray(o.c)||o.c.length<4||!o.id) return null;
   return {id:String(o.id),n:o.n||'Tour',t:o.t||'other',d:+o.d,dist:+o.dist||0,gain:+o.gain||0,dur:+o.dur||0,mv:+o.mv||+o.dur||0,v:o.v||(o.e?2:1),
     bb:o.bb,c:Float32Array.from(o.c),e:o.e?Float32Array.from(o.e,v=>v==null?NaN:v):undefined,
     ts:Array.isArray(o.ts)&&o.ts.length*2===o.c.length?Float64Array.from(o.ts):undefined,
     ...(Array.isArray(o.hr)&&o.hr.length*2===o.c.length?{hr:Uint8Array.from(o.hr),hrA:+o.hrA||0,hrM:+o.hrM||0}:{}),
-    ...(+o.ed>0?{ed:+o.ed}:{})};
+    ...(+o.ed>0?{ed:+o.ed}:{}), ...(o.baro?{baro:true}:{})};
 }
 /* Altes Trail-Log-Backup: p=[[lat,lon,ele|null,Strecke]], t=Start in ms, d=Meter, up=Hoehenmeter, mv/el=Sekunden */
 function actFromLegacy(o){
